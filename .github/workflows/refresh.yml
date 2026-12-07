@@ -2,8 +2,8 @@ name: Mise à jour quotidienne des données
 
 on:
   schedule:
-    - cron: '0 6 * * *'   # chaque jour à 06h00 UTC
-  workflow_dispatch:       # déclenchement manuel possible
+    - cron: '0 6 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -57,7 +57,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "Aucun changement — rien à pousser."
           else
-            # Version et date affichées dans le pied de page (docs/version.js)
             NEW_VERSION=$(bash scripts/bump_version.sh)
             git add docs/version.js
             git commit -m "data: mise à jour quotidienne ($(date -u +%Y-%m-%d), v${NEW_VERSION})"

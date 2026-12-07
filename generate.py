@@ -1,9 +1,3 @@
-"""
-Génère docs/data.js (+ rows.js, proprete_data.js, circulation_data.js) à partir de requetes311.csv (Le Plateau-Mont-Royal seulement).
-Approche : lignes brutes compactes + tables de lookup → filtrage 100% client-side.
-Usage: python3 generate.py
-"""
-
 import duckdb
 import json
 import os
@@ -16,7 +10,6 @@ PROPRETE_OUT_PATH = os.path.join(os.path.dirname(__file__), "docs", "proprete_da
 CIRCULATION_OUT_PATH = os.path.join(os.path.dirname(__file__), "docs", "circulation_data.js")
 ARROND = "Le Plateau-Mont-Royal"
 
-# Colonnes de provenance à inclure (on exclut les quasi-nulles)
 PROV_COLS = [
     ("Téléphone",      "PROVENANCE_TELEPHONE"),
     ("Courriel",       "PROVENANCE_COURRIEL"),
@@ -29,7 +22,6 @@ PROV_COLS = [
 PROV_LABELS = [label for label, _ in PROV_COLS]
 N_PROV = len(PROV_COLS)
 
-# dayofweek DuckDB : 0=Dim, 1=Lun … 6=Sam → remap 0=Lun … 6=Dim
 WD_MAP = {1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 0: 6}
 
 PROPRETE_CATS = [
@@ -68,7 +60,6 @@ TERM_STATUS = "Terminée"
 
 
 def query_raw(con, csv_path, arrond=ARROND):
-    """Lit les lignes brutes (1 par requête) pour un arrondissement donné."""
     prov_select = ", ".join(
         f"COALESCE(TRY_CAST({col} AS INTEGER), 0)"
         for _, col in PROV_COLS
@@ -90,12 +81,10 @@ def query_raw(con, csv_path, arrond=ARROND):
 
 
 def build_lookups(raw):
-    """Construit les tables de lookup (mois, natures, statuts, activités) à partir des lignes brutes."""
     months   = sorted(set(r[0] for r in raw if r[0]))
     natures  = sorted(set(r[1] for r in raw if r[1]))
     statuses = sorted(set(r[3] for r in raw if r[3]))
 
-    # Activités triées par fréquence (plus utile dans l'autocomplete)
     acti_freq = Counter(r[2] for r in raw if r[2])
     activities = sorted(acti_freq, key=lambda a: -acti_freq[a])
 
@@ -103,8 +92,6 @@ def build_lookups(raw):
 
 
 def encode_rows(raw, months, natures, activities, statuses):
-    """Encode chaque ligne brute en [month_idx, nature_idx, acti_idx, status_idx, prov_mask, weekday, hour].
-    Valeur -1 = inconnu/vide."""
     month_idx  = {m: i for i, m in enumerate(months)}
     nature_idx = {n: i for i, n in enumerate(natures)}
     acti_idx   = {a: i for i, a in enumerate(activities)}
@@ -131,7 +118,6 @@ def encode_rows(raw, months, natures, activities, statuses):
 
 
 def query_category(con, csv_path, cat, arrond=ARROND):
-    """Compte total/terminées par mois pour les activités d'une catégorie donnée."""
     cat_set = set(cat["activities"])
     acti_list = ",".join("'" + a.replace("'", "''") + "'" for a in cat_set)
     return con.execute(f"""
@@ -148,7 +134,6 @@ def query_category(con, csv_path, cat, arrond=ARROND):
 
 
 def build_category_data(con, csv_path, cats, arrond=ARROND):
-    """Construit {month: {cat_id: {"t": total, "d": terminees}}} pour toutes les catégories."""
     data = {}
     for cat in cats:
         for month, total, terminees in query_category(con, csv_path, cat, arrond):
@@ -165,7 +150,6 @@ def build_circulation_data(con, csv_path, cats=CIRCULATION_CATS, arrond=ARROND):
 
 
 def write_category_js(path, prefix, title, cats, data):
-    """Écrit un fichier <prefix>_data.js : mois de référence, catégories, mois, données."""
     months_sorted = sorted(data.keys())
     cats_meta = [{"id": c["id"], "label": c["label"], "icon": c["icon"], "color": c["color"]}
                  for c in cats]
@@ -188,10 +172,6 @@ def main():
     encoded = encode_rows(raw, months, natures, activities, statuses)
     print(f"  {len(encoded):,} lignes encodées")
 
-    # ROWS est volumineux (>2 Mo) : on l'écrit en JSON pur dans un fichier séparé,
-    # chargé via fetch()+JSON.parse() côté client (plus robuste et moins gourmand
-    # en mémoire qu'un énorme littéral JS évalué via <script>, ce qui plantait sur
-    # certains mobiles).
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         f.write(f"var MONTHS={json.dumps(months, ensure_ascii=False, separators=(',',':'))};\n")
@@ -209,7 +189,6 @@ def main():
     print(f"Écrit : {OUT_PATH} ({os.path.getsize(OUT_PATH):,} octets)")
     print(f"Écrit : {ROWS_PATH} ({os.path.getsize(ROWS_PATH):,} octets)")
 
-    # ── Données propreté / circulation ────────────────────────────────────────
     write_category_js(PROPRETE_OUT_PATH, "PROPRETE", "propreté",
                       PROPRETE_CATS, build_proprete_data(con, CSV_PATH))
     write_category_js(CIRCULATION_OUT_PATH, "CIRCULATION", "circulation",

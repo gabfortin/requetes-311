@@ -1,13 +1,3 @@
-"""
-Vérifie l'intégrité des données déjà générées dans docs/ (data.js, rows.js,
-proprete_data.js) : bornes d'index valides, cohérence interne, et surtout
-cohérence CROISÉE entre les deux pipelines indépendants de generate.py
-(ROWS d'un côté, PROPRETE_DATA de l'autre) qui dérivent tous les deux du même
-CSV source mais sont calculés par des requêtes SQL séparées.
-
-Usage: python3 -m unittest tests.test_data_integrity -v   (depuis la racine du repo)
-"""
-
 import json
 import os
 import re
@@ -51,7 +41,6 @@ class TestDataFiles(unittest.TestCase):
         cls.CIRCULATION_MONTHS = extract_var(circulation_js, "CIRCULATION_MONTHS")
         cls.CIRCULATION_DATA   = extract_var(circulation_js, "CIRCULATION_DATA")
 
-    # ── Lookup tables ───────────────────────────────────────────────────────────
     def test_months_are_sorted_and_unique(self):
         self.assertEqual(self.MONTHS, sorted(self.MONTHS))
         self.assertEqual(len(self.MONTHS), len(set(self.MONTHS)))
@@ -64,7 +53,6 @@ class TestDataFiles(unittest.TestCase):
     def test_weekdays_has_7_entries(self):
         self.assertEqual(len(self.WEEKDAYS), 7)
 
-    # ── ROWS ────────────────────────────────────────────────────────────────────
     def test_rows_indices_within_bounds(self):
         for mi, ni, ai, si, prov, wd, h in self.ROWS:
             self.assertTrue(-1 <= mi < len(self.MONTHS), f"month_idx hors bornes: {mi}")
@@ -83,11 +71,6 @@ class TestDataFiles(unittest.TestCase):
         missing = [i for i in range(len(self.MONTHS)) if i not in used_months]
         self.assertEqual(missing, [], f"mois sans aucune requête : {[self.MONTHS[i] for i in missing]}")
 
-    # ── Cohérence croisée ROWS <-> PROPRETE_DATA / CIRCULATION_DATA ─────────────
-    # generate.py calcule ROWS et les données par catégorie via des requêtes SQL
-    # séparées. Si la liste d'activités d'une catégorie est mal orthographiée ou
-    # désynchronisée de ACTIVITIES, ce test le détecte : on recompte les
-    # activités de chaque catégorie à partir de ROWS et on compare au fichier JS.
     def test_proprete_data_matches_rows_recount(self):
         self.assert_matches_rows_recount(gen.PROPRETE_CATS, self.PROPRETE_DATA, "PROPRETE_DATA")
 
@@ -95,8 +78,6 @@ class TestDataFiles(unittest.TestCase):
         self.assert_matches_rows_recount(gen.CIRCULATION_CATS, self.CIRCULATION_DATA, "CIRCULATION_DATA")
 
     def assert_matches_rows_recount(self, gen_cats, js_data, name):
-        # Le méta-fichier JS n'a pas la liste d'activités par catégorie ;
-        # on la reprend de generate.py, la source de vérité.
         acti_to_cat = {}
         for cat in gen_cats:
             for acti in cat["activities"]:
@@ -108,7 +89,7 @@ class TestDataFiles(unittest.TestCase):
                 acti_idx_to_cat[i] = acti_to_cat[label]
 
         term_idx = self.STATUSES.index("Terminée")
-        recount = {}  # {month: {cat_id: {"t":, "d":}}}
+        recount = {}
         for mi, ni, ai, si, prov, wd, h in self.ROWS:
             cat_id = acti_idx_to_cat.get(ai)
             if cat_id is None:
@@ -119,8 +100,6 @@ class TestDataFiles(unittest.TestCase):
             if si == term_idx:
                 bucket["d"] += 1
 
-        # Comparer uniquement les mois présents dans le fichier JS (recount peut
-        # avoir des mois supplémentaires s'il a été régénéré séparément).
         mismatches = []
         for month, cats in js_data.items():
             for cat_id, vals in cats.items():
@@ -132,9 +111,6 @@ class TestDataFiles(unittest.TestCase):
                           f"Désaccord ROWS vs {name} (attendu, recalculé) : {mismatches[:10]}")
 
     def test_category_activities_lists_exist_in_activities_lookup(self):
-        # Si une activité listée dans generate.py (PROPRETE_CATS / CIRCULATION_CATS) est
-        # mal orthographiée, elle n'apparaîtra jamais dans ACTIVITIES et la catégorie
-        # sera silencieusement vide.
         missing = []
         for cat in gen.PROPRETE_CATS + gen.CIRCULATION_CATS:
             for acti in cat["activities"]:

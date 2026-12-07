@@ -1,13 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-# Required env vars:
-#   GITHUB_TOKEN  — personal access token with repo write access
-#   GITHUB_REPO   — e.g. "gabfortin/requetes-311"
-# Optional:
-#   GIT_USER_NAME  (default: "311 Bot")
-#   GIT_USER_EMAIL (default: "bot@users.noreply.github.com")
-
 : "${GITHUB_TOKEN:?GITHUB_TOKEN is required}"
 : "${GITHUB_REPO:?GITHUB_REPO is required}"
 
@@ -28,7 +21,6 @@ USER_AGENT="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 echo "==> Découverte de l'URL du CSV via l'API CKAN..."
 CKAN_JSON=$(curl -fsSL -A "$USER_AGENT" "https://donnees.montreal.ca/api/3/action/package_show?id=requete-311")
 
-# Choisit la ressource dont le nom contient "2022" (CSV actif)
 CSV_URL=$(echo "$CKAN_JSON" \
   | jq -r '.result.resources[] | select(.name | test("2022"; "i")) | .url' \
   | head -1)

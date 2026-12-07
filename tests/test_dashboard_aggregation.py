@@ -1,17 +1,3 @@
-"""
-Réimplémente fidèlement (en Python) les algorithmes d'agrégation utilisés
-côté client dans docs/index.html (filtre année/nature/activité) et
-docs/annee.html (bilan année en cours vs année précédente), puis vérifie
-qu'ils restent cohérents entre eux et avec les données brutes (ROWS).
-
-Le but : si quelqu'un modifie la logique JS d'un dashboard sans rééquilibrer
-l'autre, ou introduit une erreur de filtrage (ex: décalage de mois, mauvais
-index), un de ces tests doit le détecter — puisque les deux pages dérivent
-du même ROWS et doivent donner les mêmes totaux pour un même filtre.
-
-Usage: python3 -m unittest tests.test_dashboard_aggregation -v
-"""
-
 import json
 import os
 import re
@@ -45,7 +31,6 @@ def load_data():
     }
 
 
-# ── Port Python de index.html: function aggregate(yearSet, natureIdx, actiSet) ──
 def index_aggregate(d, year_set, nature_idx, acti_set):
     MONTHS, NATURES, ACTIVITIES, STATUSES, PROV_LABELS, ROWS = (
         d["MONTHS"], d["NATURES"], d["ACTIVITIES"], d["STATUSES"], d["PROV_LABELS"], d["ROWS"])
@@ -95,7 +80,6 @@ def index_aggregate(d, year_set, nature_idx, acti_set):
     }
 
 
-# ── Port Python de annee.html: function aggregate(monthSet) ─────────────────────
 def annee_aggregate(d, month_set):
     MONTHS, NATURES, ACTIVITIES, STATUSES, PROV_LABELS, ROWS = (
         d["MONTHS"], d["NATURES"], d["ACTIVITIES"], d["STATUSES"], d["PROV_LABELS"], d["ROWS"])
@@ -149,7 +133,6 @@ class TestCrossPageConsistency(unittest.TestCase):
         cls.d = load_data()
 
     def test_index_year_filter_matches_annee_current_year_aggregate(self):
-        """Vue d'ensemble filtrée sur une année == Bilan annuel pour cette même année."""
         d = self.d
         MONTHS = d["MONTHS"]
         last_month = MONTHS[-1]
@@ -195,7 +178,6 @@ class TestCrossPageConsistency(unittest.TestCase):
             self.assertEqual(filtered["total"], whole["byNature"].get(n, 0),
                               f"filtrer par nature={n} doit donner le même total que byNature['{n}']")
             total_by_nature_filter += filtered["total"]
-        # +les lignes à nature inconnue (-1), non capturées par un filtre de nature précis
         unknown = whole["total"] - sum(whole["byNature"].values())
         self.assertEqual(total_by_nature_filter + unknown, whole["total"])
 
@@ -203,7 +185,6 @@ class TestCrossPageConsistency(unittest.TestCase):
         d = self.d
         ACTIVITIES = d["ACTIVITIES"]
         whole = index_aggregate(d, set(), -1, set())
-        # Échantillonne quelques activités (toutes si peu nombreuses) pour rester rapide
         sample_idx = list(range(0, len(ACTIVITIES), max(1, len(ACTIVITIES) // 20)))
         for i in sample_idx:
             filtered = index_aggregate(d, set(), -1, {i})
@@ -217,14 +198,12 @@ class TestCrossPageConsistency(unittest.TestCase):
         self.assertEqual(sum(result["byHour"]), result["total"])
 
     def test_annee_ytd_subset_of_full_year(self):
-        """Les mois YTD de l'année en cours sont un sous-ensemble des mois de l'année."""
         d = self.d
         MONTHS = d["MONTHS"]
         last_month = MONTHS[-1]
         cur_year = last_month[:4]
         cur_months = [m for m in MONTHS if m.startswith(cur_year + "-")]
         ytd = annee_aggregate(d, month_idx_set(d, cur_months))
-        # le total YTD ne peut pas dépasser le total "toutes années" pour cette année
         full_year_via_index = index_aggregate(d, {cur_year}, -1, set())
         self.assertEqual(ytd["total"], full_year_via_index["total"])
 
