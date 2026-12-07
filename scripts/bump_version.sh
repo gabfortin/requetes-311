@@ -21,7 +21,6 @@ NEW_VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))"
 DATA_DATE=$(TZ=America/Montreal date +"%Y-%m-%d")
 
 cat > "$VERSION_FILE" <<EOV
-// Version de l'application (incrémentée automatiquement à chaque mise à jour des données)
 var APP_VERSION = "${NEW_VERSION}";
 var DATA_UPDATED_AT = "${DATA_DATE}";
 EOV

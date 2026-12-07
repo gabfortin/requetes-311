@@ -8,11 +8,11 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <script src="vendor/chartjs/chart.umd.min.js?v=1.4.0"></script>
-  <script src="chargement.js?v=1.4.0"></script>
-  <script src="chart-theme.js?v=1.4.0"></script>
-  <script src="version.js?v=1.4.0"></script>
-  <script src="icones.js?v=1.4.0"></script>
+  <script src="vendor/chartjs/chart.umd.min.js?v=1.5.0"></script>
+  <script src="chargement.js?v=1.5.0"></script>
+  <script src="chart-theme.js?v=1.5.0"></script>
+  <script src="version.js?v=1.5.0"></script>
+  <script src="icones.js?v=1.5.0"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -36,7 +36,6 @@
       background: var(--bg); color: var(--text); min-height: 100vh;
     }
 
-    /* ── Header ─────────────────────────────────────────────── */
     header {
       background: var(--blue); color: #fff;
       padding: 1rem 1.5rem;
@@ -45,7 +44,6 @@
     header .logo { font-size: 1.5rem; font-weight: 700; letter-spacing: -.5px; }
     header .logo span { color: #7ec8f7; }
 
-    /* ── Tabs ───────────────────────────────────────────────── */
     .tabs {
       background: var(--card);
       border-bottom: 1px solid var(--border);
@@ -63,10 +61,8 @@
     .tab:hover { color: var(--text); }
     .tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
 
-    /* ── Main ───────────────────────────────────────────────── */
     main { padding: 1.5rem 1.5rem 4rem; max-width: 1400px; margin: 0 auto; }
 
-    /* ── Period banner ──────────────────────────────────────── */
     .period-banner {
       background: var(--card); border: 1px solid var(--border);
       border-left: 4px solid var(--blue);
@@ -84,7 +80,6 @@
     .period-badge strong { color: var(--text); }
     .period-partial { font-size: .75rem; color: var(--text-lt); opacity: .8; margin-left: auto; }
 
-    /* ── Section titles ─────────────────────────────────────── */
     .section-title {
       font-size: .78rem; font-weight: 700;
       text-transform: uppercase; letter-spacing: .07em;
@@ -93,7 +88,6 @@
     }
     .section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
-    /* ── KPI cards ──────────────────────────────────────────── */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -134,7 +128,6 @@
     .trend.worse   { background: #fee2e2; color: #7f1d1d; }
     .trend.neutral { background: var(--bg); color: var(--text-lt); }
 
-    /* ── Chart section ──────────────────────────────────────── */
     .chart-card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 12px; padding: 1.1rem 1.4rem;
@@ -153,11 +146,9 @@
 
     .chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 
-    /* ── Mover lists (no chart, text rows) ──────────────────── */
     .mover-note { font-size: .73rem; color: var(--text-lt); margin-top: .7rem; opacity: .8; }
     .mover-empty { font-size: .82rem; color: var(--text-lt); padding: .5rem 0; }
 
-    /* ── Footer ─────────────────────────────────────────────── */
     .app-footer {
       text-align: center;
       padding: 1.25rem 1rem 2rem;
@@ -165,7 +156,6 @@
       color: var(--text-lt);
     }
 
-    /* ── Mobile ─────────────────────────────────────────────── */
     @media (max-width: 700px) {
       main { padding: .9rem .9rem 3rem; }
       .kpi-grid { grid-template-columns: 1fr; }
@@ -175,16 +165,15 @@
       .chart-wrap.short  { height: 190px; }
     }
   </style>
-  <link rel="stylesheet" href="chargement.css?v=1.4.0" />
-  <link rel="stylesheet" href="chargement-fiches.css?v=1.4.0" />
-  <link rel="stylesheet" href="glass.css?v=1.4.0" />
-  <link rel="stylesheet" href="sobriete.css?v=1.4.0" />
+  <link rel="stylesheet" href="chargement.css?v=1.5.0" />
+  <link rel="stylesheet" href="chargement-fiches.css?v=1.5.0" />
+  <link rel="stylesheet" href="glass.css?v=1.5.0" />
+  <link rel="stylesheet" href="sobriete.css?v=1.5.0" />
   <script>window.goatcounter = {path: function(p) { return location.host + p }}</script>
   <script data-goatcounter="https://gabfortin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 
-<!-- Écran d'attente : base commune chargement.css (outils/communs/), scène chargement-fiches.css -->
 <div id="loading" class="ch ch-voile ch-fiches" role="status" aria-live="polite">
   <div class="ch-carte">
     <div class="ch-scene" aria-hidden="true"><span class="f-tel">☎</span><span class="f-casier"></span><span class="f-fiche f-1"></span><span class="f-fiche f-2"></span><span class="f-fiche f-3"></span><span class="f-onde"></span><span class="f-tampon">311</span></div>
@@ -216,7 +205,7 @@
   </div>
 </header>
 </div>
-<script src="titre-barre.js?v=1.4.0" data-barre=".topbar" data-titre="#entete h1"></script>
+<script src="titre-barre.js?v=1.5.0" data-barre=".topbar" data-titre="#entete h1"></script>
 
 <div class="site-header" id="entete">
   <h1>Bilan annuel</h1>
@@ -225,7 +214,6 @@
 </div>
 
 <main>
-  <!-- Period banner -->
   <div class="period-banner" id="period-banner">
     <span class="period-title">Bilan</span>
     <span class="period-badge" id="pb-cur"></span>
@@ -233,18 +221,15 @@
     <span class="period-partial">* Le mois en cours peut être incomplet</span>
   </div>
 
-  <!-- KPI cards -->
   <div class="section-title">Indicateurs clés</div>
   <div class="kpi-grid" id="kpi-grid"></div>
 
-  <!-- Timeline -->
   <div class="section-title" id="timeline-title">Évolution mensuelle</div>
   <div class="chart-card">
     <h3>Requêtes par mois — année en cours vs année précédente</h3>
     <div class="chart-wrap tall"><canvas id="chart-timeline"></canvas></div>
   </div>
 
-  <!-- Répartition -->
   <div class="section-title">Répartition</div>
   <div class="chart-grid-2">
     <div class="chart-card">
@@ -257,7 +242,6 @@
     </div>
   </div>
 
-  <!-- Activités -->
   <div class="section-title">Activités</div>
   <div class="chart-grid-2">
     <div class="chart-card">
@@ -280,7 +264,6 @@
     </div>
   </div>
 
-  <!-- Habitudes -->
   <div class="section-title">Habitudes — année en cours</div>
   <div class="chart-grid-2">
     <div class="chart-card">
@@ -318,7 +301,6 @@
 </footer>
 
 <script>
-// ── Helpers ───────────────────────────────────────────────────────────────────
 const MONTHS_FR = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 function fmt(n) { return n == null ? "—" : Number(n).toLocaleString("fr-CA"); }
 
@@ -341,7 +323,6 @@ function pct(curr, prevVal) {
   return (curr - prevVal) / prevVal * 100;
 }
 
-// ── Chart setup ───────────────────────────────────────────────────────────────
 const CT = applyChartTheme();
 Object.assign(Chart.defaults.plugins.tooltip, {
   backgroundColor: "rgba(15,23,42,0.88)",
@@ -357,7 +338,6 @@ const COLORS = [
 
 let charts = {};
 
-// ── Aggregation ───────────────────────────────────────────────────────────────
 function aggregate(monthSet) {
   const byNature  = {};
   const byStatus  = {};
@@ -406,7 +386,6 @@ function monthIdxSet(monthsArr) {
   return set;
 }
 
-// ── Build period banner ────────────────────────────────────────────────────────
 function buildBanner(curYear, lyYear, firstLabel, lastLabel) {
   document.getElementById("pb-cur").innerHTML =
     `<strong>${firstLabel} – ${lastLabel} ${curYear}</strong>`;
@@ -414,7 +393,6 @@ function buildBanner(curYear, lyYear, firstLabel, lastLabel) {
     `vs <strong>${firstLabel} – ${lastLabel} ${lyYear}</strong>`;
 }
 
-// ── Build KPI cards ────────────────────────────────────────────────────────────
 function buildKpiCards(cur, ly, lyYear) {
   const completionCur = cur.total ? +(cur.terminees / cur.total * 100).toFixed(1) : 0;
   const completionLy  = ly.total  ? +(ly.terminees  / ly.total  * 100).toFixed(1) : null;
@@ -474,14 +452,12 @@ function buildKpiCards(cur, ly, lyYear) {
     </div>`).join("");
 }
 
-// ── Timeline: année en cours vs année précédente ──────────────────────────────
 function buildTimeline(curYear, lyYear, cur, lyFull) {
   if (charts.timeline) charts.timeline.destroy();
 
-  // Estimation du mois en cours (année courante seulement)
   const _now = new Date();
   const _isCurrentYear = curYear === _now.getFullYear();
-  const _curMoIdx = _now.getMonth(); // 0-based
+  const _curMoIdx = _now.getMonth();
   const _factor = _isCurrentYear
     ? new Date(_now.getFullYear(), _now.getMonth()+1, 0).getDate() / _now.getDate() : 1;
 
@@ -542,7 +518,6 @@ function buildTimeline(curYear, lyYear, cur, lyFull) {
   });
 }
 
-// ── Nature donut ───────────────────────────────────────────────────────────────
 function buildNature(cur) {
   if (charts.nature) charts.nature.destroy();
   const labels = Object.keys(cur.byNature);
@@ -564,7 +539,6 @@ function buildNature(cur) {
   });
 }
 
-// ── Canal comparatif ────────────────────────────────────────────────────────────
 function buildProv(cur, ly, curYear, lyYear) {
   if (charts.prov) charts.prov.destroy();
   charts.prov = new Chart(document.getElementById("chart-prov"), {
@@ -588,7 +562,6 @@ function buildProv(cur, ly, curYear, lyYear) {
   });
 }
 
-// ── Top activités ───────────────────────────────────────────────────────────────
 function buildTopActi(cur) {
   if (charts.topActi) charts.topActi.destroy();
   const entries = ACTIVITIES.map((label, i) => [label, cur.byActi[i]])
@@ -612,7 +585,6 @@ function buildTopActi(cur) {
   });
 }
 
-// ── Movers (hausses / baisses) ──────────────────────────────────────────────────
 function moverRow(it) {
   return `
     <div class="kpi-comp-row">
@@ -640,7 +612,6 @@ function buildMovers(cur, ly) {
     fallers.length ? fallers.map(moverRow).join("") : `<div class="mover-empty">Aucune baisse notable</div>`;
 }
 
-// ── Habitudes (jour / heure) ────────────────────────────────────────────────────
 function buildHabits(cur) {
   if (charts.weekday) charts.weekday.destroy();
   if (charts.hour) charts.hour.destroy();
@@ -677,7 +648,6 @@ function buildHabits(cur) {
   });
 }
 
-// ── Bootstrap ─────────────────────────────────────────────────────────────────
 function loadScript(src) {
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
@@ -739,6 +709,6 @@ init();
 document.getElementById("app-version").textContent = typeof APP_VERSION !== "undefined" ? APP_VERSION : "?";
 document.getElementById("fraicheur-date").textContent = typeof DATA_UPDATED_AT !== "undefined" ? new Date(DATA_UPDATED_AT + "T12:00:00").toLocaleDateString("fr-CA", { day: "numeric", month: "long", year: "numeric" }) : "?";
 </script>
-<script src="apropos.js?v=1.4.0"></script>
+<script src="apropos.js?v=1.5.0"></script>
 </body>
 </html>

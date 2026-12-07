@@ -170,7 +170,6 @@ def write_category_js(path, prefix, title, cats, data):
     cats_meta = [{"id": c["id"], "label": c["label"], "icon": c["icon"], "color": c["color"]}
                  for c in cats]
     with open(path, "w", encoding="utf-8") as f:
-        f.write(f"// Données {title} – Le Plateau-Mont-Royal (généré automatiquement)\n")
         f.write(f"var {prefix}_REF_MONTH={json.dumps(months_sorted[-1])};\n")
         f.write(f"var {prefix}_CATS={json.dumps(cats_meta, ensure_ascii=False, separators=(',',':'))};\n")
         f.write(f"var {prefix}_MONTHS={json.dumps(months_sorted, separators=(',',':'))};\n")
@@ -195,7 +194,6 @@ def main():
     # certains mobiles).
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     with open(OUT_PATH, "w", encoding="utf-8") as f:
-        f.write("// Données 311 – Le Plateau-Mont-Royal (généré automatiquement)\n")
         f.write(f"var MONTHS={json.dumps(months, ensure_ascii=False, separators=(',',':'))};\n")
         f.write(f"var NATURES={json.dumps(natures, ensure_ascii=False, separators=(',',':'))};\n")
         f.write(f"var ACTIVITIES={json.dumps(activities, ensure_ascii=False, separators=(',',':'))};\n")

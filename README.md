@@ -152,6 +152,8 @@ navigateur. Détails : [docs/confidentialite.html](docs/confidentialite.html),
 - [DuckDB](https://duckdb.org) (MIT), pour `generate.py`
 - Données © Ville de Montréal (CC BY 4.0)
 
+Repères dans le code : [`CODE.md`](CODE.md) (le code publié n'a pas de commentaires ; les fichiers communs sont expliqués dans `outils/communs/CODE.md`).
+
 ## Auteur
 
 Développé par [Gabriel Fortin](https://gabfortin.com). Questions et

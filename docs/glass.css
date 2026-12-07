@@ -1,24 +1,9 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   Thème « verre » commun à toutes les pages — calqué sur compteurvelo.com
-   (même jetons, même fond, mêmes surfaces), pour que les tableaux de bord de
-   Gabriel Fortin aient une seule identité visuelle.
+@import url("fonts/polices.css");
+@import url("fonts/plex-sans.css");
 
-   Chargé APRÈS les styles propres à chaque page : il redéfinit les variables
-   et la surface des composants (cartes, onglets, boutons, modales) sans toucher
-   à leur mise en page.
-
-   Mode clair / sombre : suit l'appareil (prefers-color-scheme). Toutes les
-   couleurs passent par les jetons ci-dessous, y compris celles des graphiques
-   (--chart-*, lues par chart-theme.js).
-   ═══════════════════════════════════════════════════════════════════════════ */
-@import url("fonts/polices.css");   /* polices hébergées sur le site (outils/communs/polices/) */
-@import url("fonts/plex-sans.css"); /* IBM Plex Sans, police du style B */
-
-/* ── Jetons : mode clair ─────────────────────────────────────────────────── */
 :root {
   color-scheme: light;
 
-  /* Identité compteurvelo.com */
   --accent:        #1DB860;
   --accent-strong: #129a4c;
   --accent-soft:   rgba(29,184,96,.12);
@@ -37,7 +22,7 @@
   --glass-strong: rgba(255,255,255,.72);
   --glass-soft:   rgba(255,255,255,.34);
   --glass-border: rgba(255,255,255,.75);
-  --glass-solid:  rgba(255,255,255,.92);   /* listes déroulantes, modales */
+  --glass-solid:  rgba(255,255,255,.92);
   --topbar-bg:    rgba(255,255,255,.58);
   --tab-hover:    rgba(255,255,255,.6);
   --tab-active:   #ffffff;
@@ -55,7 +40,6 @@
   --r-lg: 22px; --r-md: 14px; --r-sm: 10px;
   --ease: cubic-bezier(.22,.68,0,1);
 
-  /* Fond « mesh » */
   --page:   #eaf3ee;
   --mesh-1: rgba(29,184,96,.21);
   --mesh-2: rgba(41,171,226,.17);
@@ -64,11 +48,9 @@
   --mesh-base: linear-gradient(160deg, #f3faf6 0%, #e9f4f1 50%, #eef1f8 100%);
   --dots:   rgba(15,40,28,.07);
 
-  /* États */
   --good:      #12784a; --good-bg: rgba(29,184,96,.14);
   --bad:       #a3302a; --bad-bg:  rgba(220,38,38,.10);
 
-  /* Anciens noms utilisés par les styles de chaque page → nouvelle palette */
   --blue:    var(--accent-strong);
   --blue-lt: var(--accent);
   --green:   #2f8a5c;
@@ -78,9 +60,8 @@
   --card:    var(--glass);
   --border:  var(--glass-border);
   --line:    var(--hairline);
-  --text-lt: #56685f;            /* >= 4.5:1 sur le verre clair */
+  --text-lt: #56685f;
 
-  /* Graphiques (lus par chart-theme.js) */
   --chart-text:       #56685f;
   --chart-grid:       rgba(15,40,28,.08);
   --chart-accent-rgb: 29,184,96;
@@ -93,7 +74,6 @@
   --chart-point-hover:#ffffff;
 }
 
-/* ── Jetons : mode sombre ────────────────────────────────────────────────── */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
@@ -144,7 +124,6 @@
     --chart-point-hover:#18211d;
   }
 }
-/* Même bloc, pour un futur bouton de thème (data-theme="dark" sur <html>) */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --accent-strong: #3ddc84;
@@ -194,7 +173,6 @@
   --chart-point-hover:#18211d;
 }
 
-/* ── Base et fond ────────────────────────────────────────────────────────── */
 html { background: var(--page); }
 body {
   font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -206,7 +184,6 @@ body {
 }
 ::selection { background: rgba(29,184,96,.25); }
 
-/* Taches de couleur floues, fixes derrière le verre */
 body::before {
   content: ""; position: fixed; inset: -10vmax; z-index: -2; pointer-events: none;
   background:
@@ -217,7 +194,6 @@ body::before {
     var(--mesh-base);
   animation: mesh-drift 28s ease-in-out infinite alternate;
 }
-/* Trame de points, estompée vers le bas */
 body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   opacity: .35;
@@ -235,7 +211,6 @@ body::after {
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* ── Surface vitrée partagée ─────────────────────────────────────────────── */
 .topbar, .filters, .period-banner,
 .card, .kpi, .kpi-card, .chart-card, .alert-banner {
   background: var(--glass);
@@ -246,9 +221,6 @@ body::after {
 }
 .card, .kpi, .kpi-card, .chart-card { border-radius: var(--r-lg); }
 
-/* ── Barre du haut : marque à gauche, onglets au centre, groupe « i » + photo
-   à droite, collés à 8 px (même barre partout, DESIGN-PAGES.md, 19 novembre 2026).
-   Téléphone et tablette (≤ 900 px) : marque et groupe en haut, onglets dessous. */
 .topbar {
   position: sticky; top: 10px; z-index: 200;
   margin: 10px auto 0; max-width: 1200px; width: calc(100% - 3rem);
@@ -275,7 +247,6 @@ header .subtitle { opacity: 1; color: var(--text-2); font-weight: 400; font-size
   overflow-x: auto; scrollbar-width: none;
 }
 .tab-court { display: none; }
-/* Téléphone (comme compteur-velo) : une seule rangée, sans le nom ; libellés courts */
 @media (max-width: 767px) {
   header { gap: 6px; padding: 0 6px; }
   header .marque { display: none; }
@@ -285,8 +256,6 @@ header .subtitle { opacity: 1; color: var(--text-2); font-weight: 400; font-size
   .tab-court { display: inline; }
 }
 
-/* ── En-tête de page (comme compteur-velo) : logo (vue d'ensemble), grand titre,
-   sous-titre, ligne de mise à jour ; le nom de la barre apparaît quand le titre sort ── */
 .site-header {
   text-align: center; padding: 36px 16px 26px; max-width: 1200px; margin: 0 auto;
   animation: glass-fade-up .55s var(--ease) both;
@@ -295,8 +264,6 @@ header .subtitle { opacity: 1; color: var(--text-2); font-weight: 400; font-size
   display: block; width: 112px; height: 112px; margin: 0 auto 12px; border-radius: 25px;
   box-shadow: var(--logo-ombre);
 }
-/* Logo animé ~4 s après l'écran d'attente : animerLogo() (index.html) ajoute .logo-anime,
-   cache les fiches du dessin et fait tomber des copies (.fiche-anim) ; le téléphone sonne sans arrêt. */
 .logo-anime .fiche:not(.fiche-anim) { visibility: hidden; }
 .fiche-anim { transform-box: fill-box; transform-origin: 50% 50%; }
 .logo-anime .tel { transform-box: fill-box; transform-origin: 50% 50%; animation: logo-sonne .5s ease-in-out 8; }
@@ -324,8 +291,6 @@ header .subtitle { opacity: 1; color: var(--text-2); font-weight: 400; font-size
   .site-header h1 { font-size: 28px; }
   .site-header .subtitle { font-size: 13px; }
 }
-/* « Alertes » (Propreté, Circulation) : action de la page, à côté de « Modifier les périodes »
-   (la barre du haut ne garde que le menu, le « i » et la photo, comme compteur-velo) */
 .period-banner .notif-btn { margin-left: 8px; font-size: .75rem; padding: .2rem .75rem; }
 .period-banner.editing .notif-btn { margin-left: auto; }
 .tabs::-webkit-scrollbar { display: none; }
@@ -341,20 +306,15 @@ header .subtitle { opacity: 1; color: var(--text-2); font-weight: 400; font-size
   background: var(--tab-active); color: var(--accent-strong); font-weight: 600;
   border: none; box-shadow: var(--tab-active-shadow);
 }
-/* Téléphone : onglets plus serrés pour que les quatre tiennent à côté du « i » et de la photo */
 @media (max-width: 767px) { .tab { padding: 7px 9px; font-size: 12.5px; } }
 @media (max-width: 420px) { .tab { padding: 7px 6px; } }
 
-/* ── Contenu ─────────────────────────────────────────────────────────────── */
-/* Même largeur que la barre (1 200 px de contenu) : main a 1,5 rem de marge de chaque côté */
 main { max-width: calc(1200px + 3rem) !important; padding-top: .25rem; animation: glass-fade-up .55s .08s var(--ease) both; }
-.filters + main { padding-top: 1rem; }   /* vue d'ensemble : air entre les filtres et les cartes */
+.filters + main { padding-top: 1rem; }
 .filters {
   max-width: 1200px; width: calc(100% - 3rem);
   margin: 1rem auto 0; border-radius: var(--r-lg);
   box-shadow: var(--shadow-lg), var(--inner);
-  /* Le verre crée un contexte d'empilement : on garde la barre de filtres
-     (et sa liste d'autocomplétion) au-dessus des cartes qui suivent. */
   position: relative; z-index: 150;
 }
 .filter-label,
@@ -365,7 +325,6 @@ main { max-width: calc(1200px + 3rem) !important; padding-top: .25rem; animation
   text-transform: uppercase; letter-spacing: .08em;
 }
 
-/* Titres de cartes et de sections : pastille verte, comme les h2 de compteurvelo */
 .card h3, .chart-card h3 {
   position: relative; padding-left: 18px;
   font-size: 15px; font-weight: 700; letter-spacing: -.02em;
@@ -387,7 +346,6 @@ main { max-width: calc(1200px + 3rem) !important; padding-top: .25rem; animation
 }
 .section-title::after { background: linear-gradient(90deg, var(--hairline), transparent); }
 
-/* ── Indicateurs ─────────────────────────────────────────────────────────── */
 .kpi { transition: transform .25s var(--ease), box-shadow .25s, background .25s; }
 .kpi:hover { transform: translateY(-2px); background: var(--glass-strong); box-shadow: var(--shadow-lg), var(--inner); }
 .kpi .kpi-value { font-weight: 750; letter-spacing: -.02em; color: var(--accent-strong); }
@@ -395,7 +353,6 @@ main { max-width: calc(1200px + 3rem) !important; padding-top: .25rem; animation
 .kpi.orange .kpi-value { color: var(--orange); }
 .kpi .kpi-sub { color: var(--text-lt); }
 
-/* Cartes par catégorie : halo teinté de la couleur de la catégorie */
 .kpi-card {
   position: relative; overflow: hidden;
   border-top: 1px solid var(--glass-border);
@@ -426,7 +383,6 @@ main { max-width: calc(1200px + 3rem) !important; padding-top: .25rem; animation
 .trend.worse   { background: var(--bad-bg);  color: var(--bad); }
 .trend.neutral { background: var(--hairline); color: var(--text-lt); }
 
-/* ── Bandeau de période ──────────────────────────────────────────────────── */
 .period-banner {
   border-radius: var(--r-md);
   border-left: 1px solid var(--glass-border);
@@ -439,7 +395,6 @@ main { max-width: calc(1200px + 3rem) !important; padding-top: .25rem; animation
 }
 .period-banner .period-title { color: var(--accent-strong); }
 
-/* ── Pastilles, boutons, champs (style des boutons de période de compteurvelo) */
 .period-badge, .alert-cur-val {
   background: var(--glass-soft); border: 1px solid var(--glass-border);
   color: var(--text-lt); box-shadow: var(--inner);
@@ -465,7 +420,6 @@ main { max-width: calc(1200px + 3rem) !important; padding-top: .25rem; animation
   box-shadow: var(--accent-glow);
 }
 .btn-primary:hover, .pb-apply-btn:hover { filter: brightness(1.06); background: var(--accent-grad); }
-/* Les natures gardent leur couleur de données */
 .filter-btn[data-nature="Requete"].active     { background: linear-gradient(180deg, #4b7cc0, #36639f); box-shadow: 0 6px 18px -6px rgba(54,99,159,.55), inset 0 1px 0 rgba(255,255,255,.3); }
 .filter-btn[data-nature="Plainte"].active     { background: linear-gradient(180deg, #c45a50, #a53f37); box-shadow: 0 6px 18px -6px rgba(165,63,55,.55), inset 0 1px 0 rgba(255,255,255,.3); }
 .filter-btn[data-nature="Commentaire"].active { background: linear-gradient(180deg, #24c96b, #149a4f); }
@@ -488,7 +442,6 @@ main { max-width: calc(1200px + 3rem) !important; padding-top: .25rem; animation
 
 .notif-dot { background: #ef4444; }
 
-/* ── Listes déroulantes, bannières, modales ─────────────────────────────── */
 #acti-dropdown {
   background: var(--glass-solid);
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
@@ -531,9 +484,7 @@ main { max-width: calc(1200px + 3rem) !important; padding-top: .25rem; animation
 .notif-note { background: var(--glass-soft); border: 1px solid var(--glass-border); color: var(--text-lt); }
 .toggle-track { background: var(--switch-off); }
 
-/* Écran d'attente (#loading) : base commune chargement.css ; ici le fond de la page */
-/* Voile léger : la page d'accueil reste visible derrière, sous un flou gaussien doux */
-body .gf-don-btn { font-family: inherit; }   /* bouton « Me supporter » (don.js) : police du site */
+body .gf-don-btn { font-family: inherit; }
 
 #loading {
   background: var(--loading-bg);
@@ -541,7 +492,6 @@ body .gf-don-btn { font-family: inherit; }   /* bouton « Me supporter » (don.j
           backdrop-filter: blur(4px) saturate(120%);
 }
 
-/* ── Signature : pastille profil (barre du haut) et pied de page ────────── */
 .topbar-profile {
   display: flex; align-items: center; gap: 8px;
   padding: 2px; border-radius: 999px;
@@ -556,7 +506,6 @@ body .gf-don-btn { font-family: inherit; }   /* bouton « Me supporter » (don.j
   transition: box-shadow .25s;
 }
 .topbar-profile:hover img { box-shadow: 0 0 0 2px var(--accent), 0 2px 8px rgba(15,40,28,.15); }
-/* Barre épurée : photo seule ; « gabfortin.com » reste lu par les lecteurs d'écran */
 .topbar-profile-name {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -574,7 +523,6 @@ body .gf-don-btn { font-family: inherit; }   /* bouton « Me supporter » (don.j
 .app-footer a { color: var(--muted); text-decoration: none; transition: color .2s; }
 .app-footer a:hover { color: var(--accent-strong); }
 
-/* ── Mobile ─────────────────────────────────────────────────────────────── */
 @media (max-width: 700px) {
   .topbar, .filters { width: calc(100% - 1.5rem); }
   .topbar { position: relative; top: 0; margin-top: .5rem; }
@@ -589,8 +537,6 @@ body .gf-don-btn { font-family: inherit; }   /* bouton « Me supporter » (don.j
   .kpi:hover { transform: none; }
 }
 
-/* Fraîcheur des données : sous la barre du haut, point vert, centrée (même format que compteurvelo.com).
-   La phrase est dans un seul <span> : sinon chaque morceau (texte, date) devient une colonne flex. */
 .freshness {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   max-width: 1200px; width: calc(100% - 3rem);
@@ -603,8 +549,6 @@ body .gf-don-btn { font-family: inherit; }   /* bouton « Me supporter » (don.j
 }
 @media (max-width: 700px) { .freshness { width: calc(100% - 1.5rem); font-size: 12px; } }
 
-/* ── Icônes des catégories (icones.js) : dessin dans le style de l'icône du site,
-   couleur de la catégorie ; une petite animation au survol de la carte ──────── */
 .ico { display: block; width: 1.45rem; height: 1.45rem; overflow: visible; color: var(--cat-color, var(--accent)); }
 .ico .f { fill: #fff; }
 .ico .t { fill: currentColor; fill-opacity: .16; }
@@ -614,7 +558,6 @@ body .gf-don-btn { font-family: inherit; }   /* bouton « Me supporter » (don.j
 .ico .i-sac, .ico .i-poussiere, .ico .i-etincelles { opacity: 0; }
 .ico .i-rouge, .ico .i-jaune { opacity: .22; }
 
-/* points d'appui (en unités du dessin 48 × 48) */
 .ico .i-couvercle { transform-box: view-box; transform-origin: 10px 17px; }
 .ico .i-balai     { transform-box: view-box; transform-origin: 36px 4px; }
 .ico .i-pousse    { transform-origin: 50% 100%; }
@@ -685,7 +628,6 @@ body .gf-don-btn { font-family: inherit; }   /* bouton « Me supporter » (don.j
   .ico * { animation: none !important; }
 }
 
-/* Couleurs du bouton « i » et de la modale « À propos » (bloc commun ci-dessous) */
 :root {
   --gf-info-1: #1DB860; --gf-info-2: #129a4c; --gf-info-trait: var(--accent-strong);
   --gf-info-fond: var(--glass-solid); --gf-info-bordure: var(--glass-border);
@@ -693,20 +635,12 @@ body .gf-don-btn { font-family: inherit; }   /* bouton « Me supporter » (don.j
   --gf-info-titre: var(--text); --gf-info-texte: var(--text-2); --gf-info-lien: var(--accent-strong);
 }
 
-/* ── Bouton « i » + modale « À propos » ──────────────────────────────────────
-   Version sobre (novembre 2026), la même que sur les cartes
-   (MAP-DESIGN-SYSTEM.md) : cercle à contour de 1,5 px, fond transparent, sans
-   dégradé, ombre, pulsation ni grossissement ; teinte légère au survol.
-   Bloc identique dans tous les sites hors cartes ; seules les variables
-   --gf-info-* (définies juste au-dessus) changent d'un site à l'autre.
-   --gf-info-trait : couleur du contour et du « i » (repli : --gf-info-2) ;
-   la faire suivre le mode sombre. Script : apropos.js. */
 .gf-info-btn {
   position: relative;
   display: flex; align-items: center; justify-content: center;
   width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
   padding: 0;
-  border: 1.5px solid currentColor;   /* même épaisseur que « Me soutenir » (don.js) */
+  border: 1.5px solid currentColor;
   background: transparent;
   color: var(--gf-info-trait, var(--gf-info-2)); cursor: pointer;
   transition: background-color .2s ease;
@@ -765,14 +699,6 @@ body .gf-don-btn { font-family: inherit; }   /* bouton « Me supporter » (don.j
 }
 @media print { .gf-info-btn, .gf-info-overlay { display: none !important; } }
 
-/* ── Titre dans la barre : apparaît quand le grand titre sort de l'écran ─────
-   js/titre-barre.js pose .titre-en-vue sur la barre tant que le grand titre
-   est visible, puis .titre-anime après le chargement (barre et titre : voir
-   le script). Seul le texte disparaît :
-   l'icône reste en haut à gauche. Sans JS, le titre reste
-   simplement affiché dans la barre. Entrée : dévoilement de gauche à droite,
-   flou → net, léger mouvement vers le haut ; puis le trait vert se dessine
-   dessous, en écho à celui du grand titre. */
 .brand-texte {
   display: inline-block;
   position: relative;
@@ -801,7 +727,6 @@ body .gf-don-btn { font-family: inherit; }   /* bouton « Me supporter » (don.j
   opacity: 0;
   visibility: hidden;
 }
-/* En sortie : tout repart en même temps, et visibility attend la fin. */
 .titre-anime.titre-en-vue .brand-texte {
   transition:
     clip-path .35s ease-in,

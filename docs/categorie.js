@@ -1,9 +1,5 @@
-// Tableau de bord par catégories (Propreté, Circulation, …).
-// La page définit window.DASH = { dataFile, prefix, notifKey } avant d'inclure ce script ;
-// le fichier de données expose <prefix>_REF_MONTH, _CATS, _MONTHS et _DATA.
 let REF_MONTH, CATS, MONTHS_LIST, DATA;
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
 const MONTHS_FR = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 function fmtMonth(ym) {
   if (!ym) return "—";
@@ -24,7 +20,6 @@ function getData(month, catId) {
   return DATA[month]?.[catId] ?? null;
 }
 
-// Somme des requêtes d'une catégorie pour une année, jusqu'au mois uptoMM inclus (12 = année complète)
 function yearTotal(year, catId, uptoMM = 12) {
   let t = 0;
   for (let mm = 1; mm <= uptoMM; mm++) {
@@ -47,7 +42,6 @@ function trendBadge(pct) {
   return `<span class="trend ${cls}">${arrow} ${sign}${pct.toFixed(1)}&thinsp;%</span>`;
 }
 
-// ── Chart setup ───────────────────────────────────────────────────────────────
 const CT = applyChartTheme();
 Object.assign(Chart.defaults.plugins.tooltip, {
   backgroundColor: "rgba(15,23,42,0.88)",
@@ -59,7 +53,6 @@ Object.assign(Chart.defaults.plugins.tooltip, {
 let charts = {};
 function destroyAll() { Object.values(charts).forEach(c => c.destroy()); charts = {}; }
 
-// ── Build KPI cards ───────────────────────────────────────────────────────────
 function buildKpiCards(ref, m1, m2, y1, y2) {
   const grid = document.getElementById("kpi-grid");
   grid.dataset.n = CATS.length;
@@ -99,7 +92,6 @@ function buildKpiCards(ref, m1, m2, y1, y2) {
   }).join("");
 }
 
-// Totaux annuels : année du mois de référence (cumul) vs année précédente
 function yearBlock(ref, catId) {
   const [y, m] = ref.split("-").map(Number);
   const ytd      = yearTotal(y, catId, m);
@@ -121,13 +113,11 @@ function yearBlock(ref, catId) {
     </div>`;
 }
 
-// ── Timeline chart ────────────────────────────────────────────────────────────
 let timelineIndexed = false;
 function buildTimeline() {
   if (charts.timeline) charts.timeline.destroy();
   const last24 = MONTHS_LIST.slice(-24);
 
-  // Estimation du mois en cours
   const _now = new Date();
   const _nowYM = `${_now.getFullYear()}-${String(_now.getMonth()+1).padStart(2,"0")}`;
   const _lastM = last24[last24.length - 1];
@@ -193,7 +183,6 @@ function buildTimeline() {
   });
 }
 
-// ── Period comparison chart ───────────────────────────────────────────────────
 function buildComparison(ref, m1, m2, y1, y2) {
   if (charts.comparison) charts.comparison.destroy();
   const periods = [
@@ -211,7 +200,6 @@ function buildComparison(ref, m1, m2, y1, y2) {
       return d ? d.t : 0;
     }),
     backgroundColor: periods.map((_, pi) => {
-      // darken the most recent bar
       const opacity = 0.45 + pi * 0.14;
       return cat.color + Math.round(opacity * 255).toString(16).padStart(2, "0");
     }),
@@ -241,7 +229,6 @@ function buildComparison(ref, m1, m2, y1, y2) {
   });
 }
 
-// ── Completion rate chart ─────────────────────────────────────────────────────
 function buildCompletion() {
   if (charts.completion) charts.completion.destroy();
   const last24 = MONTHS_LIST.slice(-24);
@@ -264,7 +251,6 @@ function buildCompletion() {
     };
   });
 
-  // Plancher de l'axe : arrondi à la dizaine sous le plus bas taux observé
   const allRates = datasets.flatMap(ds => ds.data).filter(v => v != null);
   const yMin = allRates.length ? Math.max(0, Math.floor(Math.min(...allRates) / 10) * 10) : 0;
 
@@ -289,7 +275,6 @@ function buildCompletion() {
   });
 }
 
-// ── Period banner ─────────────────────────────────────────────────────────────
 function buildBanner(ref, m1, m2, y1, y2) {
   document.getElementById("pb-ref").innerHTML = `Réf : <strong>${fmtMonth(ref)}</strong>`;
   document.getElementById("pb-m1").innerHTML  = `vs <strong>${fmtMonth(m1)}</strong>`;
@@ -298,11 +283,9 @@ function buildBanner(ref, m1, m2, y1, y2) {
   document.getElementById("pb-y2").innerHTML  = `vs <strong>${fmtMonth(y2)}</strong> (−2 ans)`;
 }
 
-// ── Period state ──────────────────────────────────────────────────────────────
-
 const PERIOD_KEY = "311_periods_v1";
-let pRef, pM1, pM2, pY1, pY2;           // current selection
-let pDefRef, pDefM1, pDefM2, pDefY1, pDefY2;  // data defaults
+let pRef, pM1, pM2, pY1, pY2;
+let pDefRef, pDefM1, pDefM2, pDefY1, pDefY2;
 
 function loadSavedPeriods() {
   try {
@@ -361,10 +344,8 @@ function resetPeriods() {
   renderAll();
 }
 
-// ── Notification system ───────────────────────────────────────────────────────
-
 const NOTIF_KEY  = DASH.notifKey;
-const COOLDOWN   = 23 * 60 * 60 * 1000;  // 23 h between repeat browser notifs
+const COOLDOWN   = 23 * 60 * 60 * 1000;
 
 const METRIC_LABELS = {
   count:      "requêtes",
@@ -409,7 +390,6 @@ function fmtMetric(value, metric) {
   return (value >= 0 ? "+" : "") + value.toFixed(1) + " %";
 }
 
-// Check alerts on page load — shows banners and fires browser notifs
 function checkAlerts(ref) {
   const settings = loadNotifSettings();
   const now      = Date.now();
@@ -432,7 +412,6 @@ function checkAlerts(ref) {
     const vFmt = fmtMetric(value, s.metric);
     const tFmt = fmtMetric(s.threshold, s.metric);
 
-    // In-page banner
     const div = document.createElement("div");
     div.className = "alert-banner";
     div.style.setProperty("--cat-color", cat.color);
@@ -444,7 +423,6 @@ function checkAlerts(ref) {
       <button class="alert-close" onclick="this.closest('.alert-banner').remove()">✕</button>`;
     container.appendChild(div);
 
-    // Browser notification (once per 23 h per category)
     const lastMs = s.lastNotified ? new Date(s.lastNotified).getTime() : 0;
     if (now - lastMs > COOLDOWN && typeof Notification !== "undefined" && Notification.permission === "granted") {
       new Notification(`Seuil dépassé — ${cat.label}`, {
@@ -458,14 +436,11 @@ function checkAlerts(ref) {
   document.getElementById("notif-btn").classList.toggle("has-alerts", anyActive);
 }
 
-// ── Modal ─────────────────────────────────────────────────────────────────────
-
 function openModal() {
   const ref = pRef;
   const settings = loadNotifSettings();
   const body = document.getElementById("modal-body");
 
-  // Notification permission notice
   const permNote = typeof Notification === "undefined"
     ? `<p class="notif-note">⚠️ Les notifications navigateur ne sont pas supportées sur cet appareil.</p>`
     : Notification.permission === "denied"
@@ -516,7 +491,6 @@ function openModal() {
       </div>`;
   }).join("");
 
-  // Live preview: update "Actuel" when metric changes
   body.querySelectorAll(".f-metric").forEach(sel => {
     sel.addEventListener("change", () => {
       const v = getMetricValue(sel.dataset.cat, sel.value, ref);
@@ -524,7 +498,6 @@ function openModal() {
     });
   });
 
-  // Toggle enable/disable card body
   body.querySelectorAll(".cat-toggle").forEach(chk => {
     chk.addEventListener("change", () => {
       document.getElementById(`acb-${chk.dataset.cat}`).classList.toggle("disabled", !chk.checked);
@@ -573,7 +546,6 @@ function sendTestNotif() {
   }
 }
 
-// ── Init ──────────────────────────────────────────────────────────────────────
 async function init() {
   const loadingEl = document.getElementById("loading");
   try {
@@ -590,14 +562,12 @@ async function init() {
     MONTHS_LIST = window[`${DASH.prefix}_MONTHS`];
     DATA        = window[`${DASH.prefix}_DATA`];
 
-    // Compute defaults from data
     pDefRef = REF_MONTH;
     pDefM1  = offsetMonth(pDefRef, -1);
     pDefM2  = offsetMonth(pDefRef, -2);
     pDefY1  = offsetMonth(pDefRef, -12);
     pDefY2  = offsetMonth(pDefRef, -24);
 
-    // Load saved periods or fall back to defaults
     const saved = loadSavedPeriods();
     if (saved) {
       pRef = saved.ref; pM1 = saved.m1; pM2 = saved.m2; pY1 = saved.y1; pY2 = saved.y2;
@@ -607,12 +577,10 @@ async function init() {
 
     renderAll();
 
-    // Notification modal
     document.getElementById("notif-btn").addEventListener("click", openModal);
     document.getElementById("btn-save-notif").addEventListener("click", saveModal);
     document.getElementById("btn-test-notif").addEventListener("click", sendTestNotif);
 
-    // Toggle absolu / indexé
     document.getElementById("btn-abs").addEventListener("click", () => {
       timelineIndexed = false;
       document.getElementById("btn-abs").classList.add("active");

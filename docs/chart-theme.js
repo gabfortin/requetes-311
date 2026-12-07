@@ -1,13 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   Couleurs des graphiques, lues depuis les jetons CSS de glass.css
-   (--chart-*), pour que Chart.js suive le mode clair / sombre.
-
-   À appeler une fois, au début du script de la page (après le chargement
-   des feuilles de style) :  const CT = applyChartTheme();
-
-   Les couleurs sont lues au chargement : si le thème de l'appareil change
-   pendant la visite, la page est rechargée pour redessiner les graphiques.
-   ═══════════════════════════════════════════════════════════════════════════ */
 function applyChartTheme() {
   const css = getComputedStyle(document.documentElement);
   const v = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
