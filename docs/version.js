@@ -1,2 +1,2 @@
-var APP_VERSION = "1.6.13";
-var DATA_UPDATED_AT = "2026-12-20";
+var APP_VERSION = "1.6.14";
+var DATA_UPDATED_AT = "2026-12-21";
